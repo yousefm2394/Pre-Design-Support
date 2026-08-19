@@ -1,0 +1,16 @@
+{
+  "project_name": "Sample Apartment Block",
+  "building_use": "Residential - apartment building",
+  "num_stories": 8,
+  "floor_length_m": 20.0,
+  "floor_width_m": 12.0,
+  "typical_floor_to_floor_height_m": 3.0,
+  "location_text": "Cairo, Egypt",
+  "soil_condition": "Medium bearing capacity (stiff clay/medium sand)",
+  "seismic_zone": "Moderate seismicity",
+  "design_standards": ["ECP 203 (Egyptian Code)"],
+  "budget_total": 25000000,
+  "budget_currency": "EGP",
+  "priority": "Balanced cost/speed/durability",
+  "notes": "Sample intake used for pipeline smoke test"
+}

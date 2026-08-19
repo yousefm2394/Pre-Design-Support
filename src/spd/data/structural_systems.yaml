@@ -1,0 +1,100 @@
+# ============================================================================
+# STRUCTURAL SYSTEM CATALOG - PLACEHOLDER VALUES
+# ============================================================================
+# Every "weight" and "score" number below is a PLACEHOLDER stand-in so the
+# pipeline runs end-to-end. Replace with values derived from your literature
+# review (see docs/literature_todo.md, section 1) before treating rankings as
+# meaningful. The system_selector.py tool does a weighted-sum multi-criteria
+# ranking over these fields - it does not care about the numbers being right,
+# only that they exist.
+#
+# criteria_weights: how much each decision criterion matters (must sum to 1.0).
+# systems[].scores: 0-10 rating of that system against each criterion, in the
+#   applicability_range this system is valid for.
+# ============================================================================
+
+criteria_weights:
+  cost: 0.30              # TODO: literature - relative cost weighting for residential pre-design decisions
+  construction_speed: 0.20   # TODO: literature
+  span_flexibility: 0.15     # TODO: literature
+  seismic_performance: 0.20  # TODO: literature
+  soil_compatibility: 0.15   # TODO: literature
+
+systems:
+  - name: "RC Flat Slab"
+    applicability:
+      max_stories: 15
+      max_span_m: 7.0
+      min_soil: "Medium bearing capacity (stiff clay/medium sand)"
+    scores:
+      cost: 7          # TODO: literature - benchmark against published cost/m2 data
+      construction_speed: 8
+      span_flexibility: 5
+      seismic_performance: 5
+      soil_compatibility: 6
+    notes: "TODO: cite source (e.g., ECP 203 commentary, regional case studies)"
+
+  - name: "RC Beam-Slab (Beam and Slab Frame)"
+    applicability:
+      max_stories: 25
+      max_span_m: 9.0
+      min_soil: "Weak bearing capacity (soft clay/loose sand)"
+    scores:
+      cost: 6
+      construction_speed: 6
+      span_flexibility: 7
+      seismic_performance: 7
+      soil_compatibility: 7
+    notes: "TODO: cite source"
+
+  - name: "RC Waffle Slab"
+    applicability:
+      max_stories: 20
+      max_span_m: 12.0
+      min_soil: "Medium bearing capacity (stiff clay/medium sand)"
+    scores:
+      cost: 5
+      construction_speed: 5
+      span_flexibility: 9
+      seismic_performance: 6
+      soil_compatibility: 6
+    notes: "TODO: cite source"
+
+  - name: "RC Shear Wall + Frame"
+    applicability:
+      max_stories: 60
+      max_span_m: 8.0
+      min_soil: "Good bearing capacity (rock/dense sand)"
+    scores:
+      cost: 4
+      construction_speed: 5
+      span_flexibility: 6
+      seismic_performance: 9
+      soil_compatibility: 8
+    notes: "TODO: cite source - required at high seismic zone / high-rise per abstract's benchmark comparison"
+
+  - name: "Steel Frame (composite deck)"
+    applicability:
+      max_stories: 40
+      max_span_m: 10.0
+      min_soil: "Medium bearing capacity (stiff clay/medium sand)"
+    scores:
+      cost: 4
+      construction_speed: 9
+      span_flexibility: 8
+      seismic_performance: 8
+      soil_compatibility: 7
+    notes: "TODO: cite source - less common for residential in this region, verify relevance"
+
+  - name: "Load-Bearing Masonry"
+    applicability:
+      max_stories: 4
+      max_span_m: 5.0
+      min_soil: "Weak bearing capacity (soft clay/loose sand)"
+    scores:
+      cost: 9
+      construction_speed: 7
+      span_flexibility: 2
+      seismic_performance: 3
+      soil_compatibility: 6
+    notes: "TODO: cite source - low-rise villa scope only"

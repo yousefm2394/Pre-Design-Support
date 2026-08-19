@@ -1,0 +1,71 @@
+# ============================================================================
+# MEMBER SIZING RULES - PLACEHOLDER VALUES
+# ============================================================================
+# member_sizing.py applies these deterministically (no LLM). Replace ratios,
+# minimums, and load assumptions with values from your literature review
+# (see docs/literature_todo.md, section 2) - most should be traceable to a
+# specific code clause (ECP 203 / ACI 318 / Eurocode 2, per your intake's
+# design_standards selection) rather than left as a single generic default.
+# ============================================================================
+
+# span/depth ratios used to derive slab thickness and beam depth from span
+span_to_depth_ratio:
+  "RC Flat Slab": 30          # TODO: literature - typical ECP/ACI flat slab span/depth
+  "RC Beam-Slab (Beam and Slab Frame)": 24   # TODO: literature - slab
+  "RC Waffle Slab": 22        # TODO: literature
+  "RC Shear Wall + Frame": 24 # TODO: literature
+  "Steel Frame (composite deck)": 20  # TODO: literature - composite deck span/depth
+  "Load-Bearing Masonry": 28  # TODO: literature
+
+beam_span_to_depth_ratio:
+  default: 12                 # TODO: literature - typical beam span/depth ratio
+
+minimum_dimensions_m:
+  slab_thickness_min: 0.12    # TODO: literature - code minimum slab thickness
+  beam_width_min: 0.20        # TODO: literature
+  beam_depth_min: 0.30        # TODO: literature
+  column_dimension_min: 0.25  # TODO: literature - code minimum column size
+
+# rough column tributary-area based sizing (very simplified pre-design proxy)
+column_sizing:
+  # column cross-section area (m2) per unit of tributary floor area (m2) per story
+  # supported above it - PLACEHOLDER coefficient, not a real code check
+  area_coefficient_per_story: 0.0018  # TODO: literature/derive from ECP 203 axial capacity check
+  aspect_ratio: 1.0                    # square columns assumed for pre-design
+
+seismic_zone_multiplier:
+  # multiplies column/beam sizing to crudely account for seismic demand
+  "Low seismicity": 1.00
+  "Moderate seismicity": 1.10   # TODO: literature
+  "High seismicity": 1.25       # TODO: literature
+  "Unknown": 1.15               # TODO: literature - conservative default, justify in report
+
+soil_bearing_multiplier:
+  # multiplies foundation footprint assumption; used only if foundations are
+  # ever added to the IFC model (currently out of scope per build decision)
+  "Good bearing capacity (rock/dense sand)": 1.00
+  "Medium bearing capacity (stiff clay/medium sand)": 1.15   # TODO: literature
+  "Weak bearing capacity (soft clay/loose sand)": 1.40       # TODO: literature
+  "Expansive/problematic soil": 1.60                          # TODO: literature
+  "Unknown / no geotech report yet": 1.30                     # TODO: literature - conservative default
+
+# assumed structural grid spacing used to lay out the IFC parametric grid
+# and to derive number of columns/beams per storey for quantity takeoff
+assumed_bay_spacing_m: 6.0   # TODO: literature - typical residential bay spacing, or make this an intake question
+
+# ----------------------------------------------------------------------------
+# Material quantity coefficients - used by quantity_takeoff.py
+# ----------------------------------------------------------------------------
+rebar_ratio_kg_per_m3:
+  # kg of reinforcement steel per m3 of structural concrete, by system
+  "RC Flat Slab": 110          # TODO: literature - typical rebar ratio
+  "RC Beam-Slab (Beam and Slab Frame)": 130   # TODO: literature
+  "RC Waffle Slab": 140        # TODO: literature
+  "RC Shear Wall + Frame": 150 # TODO: literature
+  "Steel Frame (composite deck)": 0   # N/A - structural steel tonnage computed separately
+  "Load-Bearing Masonry": 60   # TODO: literature - lintels/tie-beams only
+
+formwork_factor_m2_per_m3:
+  # m2 of formwork contact area per m3 of concrete - PLACEHOLDER, varies hugely by
+  # member type; a real takeoff should compute formwork geometrically per member.
+  default: 6.0   # TODO: literature/derive geometrically per member type

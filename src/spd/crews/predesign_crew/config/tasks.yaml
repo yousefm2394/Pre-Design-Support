@@ -1,0 +1,122 @@
+select_system_task:
+  description: >
+    Call the tool "select_structural_system" with no arguments (it reads the
+    building intake from its default path). Do not rank systems yourself.
+    Report the tool's returned status message plus the top recommended system.
+  expected_output: >
+    The tool's status message, including the top recommended structural system.
+  agent: systems_manager
+  output_file: output/system_recommendation_status.md
+
+size_members_task:
+  description: >
+    Call the tool "size_members" with no arguments (it reads the intake and the
+    system_recommendation.json written by the previous task). Do not compute
+    member sizes yourself. Report the tool's returned status message.
+  expected_output: >
+    The tool's status message, including recommended system and key member sizes.
+  agent: sizing_manager
+  context:
+    - select_system_task
+  output_file: output/member_sizing_status.md
+
+estimate_quantities_task:
+  description: >
+    Call the tool "estimate_material_quantities" with no arguments (it reads
+    member_sizing.json written by the previous task). Do not compute quantities
+    yourself. Report the tool's returned status message.
+  expected_output: >
+    The tool's status message, including computed concrete/rebar/formwork quantities.
+  agent: quantities_manager
+  output_file: output/material_quantities_status.md
+
+estimate_cost_task:
+  description: >
+    Call the tool "estimate_cost" with no arguments (it reads
+    material_quantities.json and the unit-rate database). Do not compute costs
+    yourself. Report the tool's returned status message VERBATIM, including any
+    "incomplete" or zero-rate warnings - do not omit or soften them.
+  expected_output: >
+    The tool's status message, including total cost and budget comparison (or the
+    incomplete/warning message if quantities or rates are not available).
+  agent: cost_manager
+  context:
+    - estimate_quantities_task
+  output_file: output/cost_status.md
+
+estimate_schedule_task:
+  description: >
+    Preliminary member sizing for this project (system, grid, stories):
+
+    {member_sizing_md}
+
+    Using the sized structural system, number of stories, and grid layout above as
+    context, produce a high-level construction schedule for this residential building.
+
+    IMPORTANT:
+    - Assume design, permitting, and utility coordination are already complete;
+      the schedule starts at foundations/earthworks and ends at handover.
+    - Return ONLY a markdown table with columns:
+      | Phase | Typical scope | Duration (weeks) |
+    - Cover: substructure/foundations, superstructure (repeat cycle per story),
+      envelope/facade, MEP rough-in and finishes, external works, QA/QC and handover.
+    - State durations as realistic ranges (e.g. "3-4 weeks"), not false-precision
+      single numbers, and note that this is a high-level pre-design estimate only.
+  expected_output: >
+    A markdown table of construction phases and duration ranges in weeks, ending
+    with a one-line caveat that this is a high-level estimate.
+  agent: schedule_manager
+  output_file: output/schedule.md
+
+build_ifc_task:
+  description: >
+    Call the tool "build_ifc_model" with no arguments (it reads the intake and
+    member_sizing.json). Do not model geometry yourself. Report the tool's
+    returned status message.
+  expected_output: >
+    The tool's status message, including storey/column/beam/slab counts.
+  agent: bim_manager
+  output_file: output/ifc_build_status.md
+
+decision_task:
+  description: >
+    Structural system recommendation:
+    {system_recommendation_md}
+
+    Member sizing:
+    {member_sizing_md}
+
+    Material quantities:
+    {material_quantities_md}
+
+    Cost breakdown and budget check:
+    {cost_breakdown_md}
+
+    Construction schedule:
+    {schedule_md}
+
+    Using ONLY the sections above, write a concise go/no-go recommendation for
+    project stakeholders (3-6 sentences).
+
+    IMPORTANT:
+    - If the cost breakdown is flagged incomplete or unit rates are still 0, say so
+      explicitly and qualify the recommendation accordingly (e.g. "provisional GO
+      pending real unit-cost data") rather than presenting a false level of confidence.
+    - Structure your answer as: recommendation (GO / NO-GO / PROVISIONAL), followed
+      by the key reasons (structural feasibility, cost-vs-budget, schedule realism).
+  expected_output: >
+    A short markdown section with a clear GO / NO-GO / PROVISIONAL call and reasons.
+  agent: decision_manager
+  output_file: output/go_no_go_decision.md
+
+compile_report_task:
+  description: >
+    Call the tool "compile_report" with no arguments. It assembles the final
+    output/predesign_report.md from all section files, including the go/no-go
+    decision you just wrote. Do not rewrite the report content yourself.
+  expected_output: >
+    The tool's status message confirming the report was written.
+  agent: decision_manager
+  context:
+    - decision_task
+  output_file: output/report_compile_status.md

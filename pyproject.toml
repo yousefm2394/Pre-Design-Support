@@ -1,0 +1,25 @@
+[project]
+name = "spd"
+version = "0.1.0"
+description = "SI Fifty - Multi-agent LLM workflow for pre-design structural decision support in residential buildings"
+authors = [{ name = "Youssef Badawy" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.6.1",
+    "gradio",
+    "ifcopenshell",
+    "pydantic",
+    "pyyaml",
+]
+
+[project.scripts]
+kickoff = "spd.main:kickoff"
+run_crew = "spd.main:kickoff"
+intake = "spd.intake_agent:launch"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "flow"

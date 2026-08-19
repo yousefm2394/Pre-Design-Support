@@ -1,0 +1,10 @@
+# TEMPLATE - replace every rate below with your own unit-rate database.
+# Material names in the first column MUST match the material names produced
+# by quantity_takeoff.py: "Structural concrete", "Reinforcement steel",
+# "Formwork", "Structural steel", "Masonry block wall".
+material,unit,rate,currency,source,notes
+Structural concrete,m3,0,EGP,TODO: your source,replace with real ready-mix rate for project region/date
+Reinforcement steel,ton,0,EGP,TODO: your source,replace with rebar market rate incl. cutting/bending/fixing
+Formwork,m2,0,EGP,TODO: your source,replace with formwork rate (system or timber, note which)
+Structural steel,ton,0,EGP,TODO: your source,only needed if steel frame system selected
+Masonry block wall,m2,0,EGP,TODO: your source,only needed if load-bearing masonry system selected
