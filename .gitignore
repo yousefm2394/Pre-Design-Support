@@ -7,3 +7,5 @@ env/
 .ipynb_checkpoints/
 *.log
 .DS_Store
+.rag_data/
+.rag-venv/
