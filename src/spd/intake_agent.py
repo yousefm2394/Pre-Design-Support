@@ -1,11 +1,9 @@
 """
 Building Intake Agent (Gradio)
 
-Mirrors the RCP road_intake pattern: ask a step-by-step questionnaire, validate
-against a Pydantic model, save to inputs/building_requirements.json, then kick
-off the CrewAI flow.
-
-Run as: python intake_agent.py
+Step-by-step questionnaire for the pre-design workflow. Project-context
+assumptions that are fixed for this prototype are inserted internally rather
+than requested from the user.
 """
 
 from __future__ import annotations
@@ -18,10 +16,6 @@ from typing import Any, Dict, List, Optional, Tuple
 import gradio as gr
 from pydantic import BaseModel, ValidationError, confloat, conint
 
-
-# ----------------------------
-# Enums
-# ----------------------------
 
 class SoilCondition(str, Enum):
     GOOD_BEARING = "Good bearing capacity (rock/dense sand)"
@@ -58,37 +52,27 @@ class QualityPriority(str, Enum):
     DURABILITY_FIRST = "Maximize durability / minimize maintenance"
 
 
-# ----------------------------
-# Data model
-# ----------------------------
-
 class BuildingIntake(BaseModel):
     project_name: str
-    building_use: BuildingUse
+    building_use: BuildingUse = BuildingUse.RESIDENTIAL_APARTMENT
 
     num_stories: conint(ge=1, le=60)
     floor_length_m: confloat(gt=0)
     floor_width_m: confloat(gt=0)
     typical_floor_to_floor_height_m: confloat(gt=0) = 3.0
 
-    location_text: str
+    location_text: Optional[str] = None
     soil_condition: SoilCondition
-    seismic_zone: SeismicZone
+    seismic_zone: SeismicZone = SeismicZone.LOW
 
-    design_standards: List[DesignStandard]
+    design_standards: List[DesignStandard] = [DesignStandard.ECP_203]
     design_standards_other_text: Optional[str] = None
 
-    budget_total: confloat(gt=0)
+    # Kept as a fixed internal label for cost outputs; it is not a question.
     budget_currency: str = "EGP"
-
-    priority: QualityPriority
-
+    priority: Optional[QualityPriority] = None
     notes: Optional[str] = None
 
-
-# ----------------------------
-# Questions
-# ----------------------------
 
 def enum_options(enum_cls):
     return [e.value for e in enum_cls]
@@ -108,46 +92,16 @@ Question = Tuple[str, Dict[str, Any], Any]
 QUESTIONS: List[Question] = [
     ("project_name", {"prompt": "Project name?", "ui_kind": "text"},
      lambda v, st: str(v).strip() if v else None),
-
-    ("building_use", {"prompt": "Building use?", "ui_kind": "single", "options": enum_options(BuildingUse)},
-     lambda v, st: map_to_enum(BuildingUse, v)),
-
     ("num_stories", {"prompt": "Number of stories?", "ui_kind": "number_int"},
      lambda v, st: int(v) if v not in (None, "") else None),
-
     ("floor_length_m", {"prompt": "Typical floor length (m)?", "ui_kind": "number"},
      lambda v, st: float(v) if v not in (None, "") else None),
-
     ("floor_width_m", {"prompt": "Typical floor width (m)?", "ui_kind": "number"},
      lambda v, st: float(v) if v not in (None, "") else None),
-
     ("typical_floor_to_floor_height_m", {"prompt": "Floor-to-floor height (m)? (default 3.0)", "ui_kind": "number_optional"},
      lambda v, st: 3.0 if v in (None, "") else float(v)),
-
-    ("location_text", {"prompt": "Site location (city/region)?", "ui_kind": "text"},
-     lambda v, st: str(v).strip() if v else None),
-
     ("soil_condition", {"prompt": "Soil condition?", "ui_kind": "single", "options": enum_options(SoilCondition)},
      lambda v, st: map_to_enum(SoilCondition, v)),
-
-    ("seismic_zone", {"prompt": "Seismic zone?", "ui_kind": "single", "options": enum_options(SeismicZone)},
-     lambda v, st: map_to_enum(SeismicZone, v)),
-
-    ("design_standards", {"prompt": "Applicable design standards (multi-select)", "ui_kind": "multi", "options": enum_options(DesignStandard)},
-     lambda v, st: [map_to_enum(DesignStandard, item) for item in (v or [])]),
-
-    ("design_standards_other_text", {"prompt": "If 'Other' selected, specify (optional)", "ui_kind": "text_optional"},
-     lambda v, st: str(v).strip() if v else None),
-
-    ("budget_total", {"prompt": "Total budget (numeric)?", "ui_kind": "number"},
-     lambda v, st: float(v) if v not in (None, "") else None),
-
-    ("budget_currency", {"prompt": "Currency? (default EGP)", "ui_kind": "text_optional"},
-     lambda v, st: "EGP" if not v else str(v).strip()),
-
-    ("priority", {"prompt": "Decision priority?", "ui_kind": "single", "options": enum_options(QualityPriority)},
-     lambda v, st: map_to_enum(QualityPriority, v)),
-
     ("notes", {"prompt": "Additional notes (optional)", "ui_kind": "text_optional"},
      lambda v, st: str(v).strip() if v else None),
 ]
@@ -209,11 +163,9 @@ def render_current():
         return (gr.update(value="All questions answered. Click **Validate**.", visible=True),
                 gr.update(visible=False), gr.update(visible=False), gr.update(visible=False),
                 gr.update(visible=False), gr.update(visible=False), gr.update(visible=False), gr.update(visible=False))
-
     prompt = meta.get("prompt", "")
     ui_kind = meta.get("ui_kind", "text")
     options = meta.get("options", [])
-
     return (
         gr.update(value=f"### {prompt}", visible=True),
         gr.update(choices=options, visible=(ui_kind == "single"), value=None),
@@ -268,7 +220,6 @@ def build_demo() -> gr.Blocks:
         gr.Markdown("## Pre-Design Structural Intake\nAnswer step-by-step. Click **Validate** when done.")
         q_label = gr.Markdown()
         ui_kind = gr.State(value=agent.current_meta().get("ui_kind", "text"))
-
         radio = gr.Radio(choices=[], visible=False, label=None)
         checkbox = gr.CheckboxGroup(choices=[], visible=False, label=None)
         number = gr.Number(visible=False, label=None)
@@ -276,23 +227,15 @@ def build_demo() -> gr.Blocks:
         number_optional = gr.Number(visible=False, label=None)
         text = gr.Textbox(visible=False, label=None)
         text_optional = gr.Textbox(visible=False, label=None)
-
         with gr.Row():
             next_btn = gr.Button("Next", variant="primary")
             validate_btn = gr.Button("Validate")
             reset_btn = gr.Button("Reset")
-
         out = gr.Markdown()
-
         reset_btn.click(on_reset, outputs=[q_label, radio, checkbox, number, number_int, number_optional, text, text_optional, out])
-        next_btn.click(on_next,
-                        inputs=[ui_kind, radio, checkbox, number, number_int, number_optional, text, text_optional],
-                        outputs=[ui_kind, q_label, radio, checkbox, number, number_int, number_optional, text, text_optional, out])
+        next_btn.click(on_next, inputs=[ui_kind, radio, checkbox, number, number_int, number_optional, text, text_optional], outputs=[ui_kind, q_label, radio, checkbox, number, number_int, number_optional, text, text_optional, out])
         validate_btn.click(on_validate, outputs=[out])
-
-        demo.load(fn=lambda: (agent.current_meta().get("ui_kind", "text"),) + render_current(),
-                  outputs=[ui_kind, q_label, radio, checkbox, number, number_int, number_optional, text, text_optional])
-
+        demo.load(fn=lambda: (agent.current_meta().get("ui_kind", "text"),) + render_current(), outputs=[ui_kind, q_label, radio, checkbox, number, number_int, number_optional, text, text_optional])
     return demo
 
 

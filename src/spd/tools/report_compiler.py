@@ -1,10 +1,4 @@
-"""Assembles the final Pre-Design Structural Report by concatenating the
-already-written section files in a fixed order, plus an intake summary header.
-This is a pure combiner (like the road-construction repo's
-combine_dependency_duration_tables.py) - it does not compute or judge
-anything, so the final report's structure is guaranteed regardless of how any
-individual LLM agent phrased its output.
-"""
+"""Assemble the final Pre-Design Structural Report from generated sections."""
 
 from __future__ import annotations
 
@@ -34,31 +28,29 @@ def _read_optional(path: Path) -> str:
 def _intake_summary(intake: Dict) -> str:
     lines = [
         f"- **Project:** {intake.get('project_name', 'N/A')}",
-        f"- **Building use:** {intake.get('building_use', 'N/A')}",
         f"- **Stories:** {intake.get('num_stories', 'N/A')}",
         f"- **Floor plan:** {intake.get('floor_length_m', 'N/A')} m x {intake.get('floor_width_m', 'N/A')} m",
-        f"- **Location:** {intake.get('location_text', 'N/A')}",
         f"- **Soil condition:** {intake.get('soil_condition', 'N/A')}",
-        f"- **Seismic zone:** {intake.get('seismic_zone', 'N/A')}",
-        f"- **Design standards:** {', '.join(intake.get('design_standards', []))}",
-        f"- **Budget:** {intake.get('budget_total', 'N/A')} {intake.get('budget_currency', '')}",
-        f"- **Priority:** {intake.get('priority', 'N/A')}",
     ]
     return "\n".join(lines) + "\n"
 
 
-@tool("compile_report")
-def compile_report(
-    intake_path: str = "",
-    output_md_path: str = "output/predesign_report.md",
-) -> str:
-    """
-    Concatenates all section markdown files (system recommendation, member
-    sizing, material quantities, cost breakdown, schedule, go/no-go decision)
-    plus an intake summary header into output/predesign_report.md.
-    """
-    intake = load_intake(intake_path or None)
+def _assumptions() -> str:
+    return """## Assumptions and Disclaimers
 
+- Building use is assumed to be a typical residential/apartment building.
+- Low seismicity is assumed for preliminary sizing.
+- The Egyptian Code, ECP 203, is assumed as the design standard.
+- Project currency is assumed to be Egyptian pounds (EGP).
+- No project budget was requested or provided; no budget comparison was performed.
+- This is a preliminary pre-design estimate. The assumptions, loads, soil data, quantities, rates, and design must be verified by qualified professionals during later design stages.
+"""
+
+
+@tool("compile_report")
+def compile_report(intake_path: str = "", output_md_path: str = "output/predesign_report.md") -> str:
+    """Concatenate generated sections, intake summary, and assumptions."""
+    intake = load_intake(intake_path or None)
     parts = [
         f"# Pre-Design Structural Report - {intake.get('project_name', 'Untitled Project')}\n",
         "## Project Summary\n",
@@ -68,11 +60,10 @@ def compile_report(
         parts.append(f"## {title}\n")
         parts.append(_read_optional(resolve_output(rel_path)))
         parts.append("")
-
+    parts.append(_assumptions())
     out_md = resolve_output(output_md_path)
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text("\n".join(parts), encoding="utf-8")
-
     return f"Compiled final report. Wrote: {out_md.as_posix()}"
 
 
