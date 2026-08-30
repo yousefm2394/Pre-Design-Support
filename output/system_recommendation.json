@@ -1,0 +1,90 @@
+{
+  "ranked_systems": [
+    {
+      "name": "Steel Frame (composite deck)",
+      "weighted_score": 6.85,
+      "scores": {
+        "cost": 4,
+        "construction_speed": 9,
+        "span_flexibility": 8,
+        "seismic_performance": 8,
+        "soil_compatibility": 7
+      },
+      "applicability": {
+        "max_stories": 40,
+        "max_span_m": 10.0,
+        "min_soil": "Medium bearing capacity (stiff clay/medium sand)"
+      },
+      "notes": "TODO: cite source - less common for residential in this region, verify relevance"
+    },
+    {
+      "name": "RC Beam-Slab (Beam and Slab Frame)",
+      "weighted_score": 6.5,
+      "scores": {
+        "cost": 6,
+        "construction_speed": 6,
+        "span_flexibility": 7,
+        "seismic_performance": 7,
+        "soil_compatibility": 7
+      },
+      "applicability": {
+        "max_stories": 25,
+        "max_span_m": 9.0,
+        "min_soil": "Weak bearing capacity (soft clay/loose sand)"
+      },
+      "notes": "TODO: cite source"
+    },
+    {
+      "name": "RC Flat Slab",
+      "weighted_score": 6.35,
+      "scores": {
+        "cost": 7,
+        "construction_speed": 8,
+        "span_flexibility": 5,
+        "seismic_performance": 5,
+        "soil_compatibility": 6
+      },
+      "applicability": {
+        "max_stories": 15,
+        "max_span_m": 7.0,
+        "min_soil": "Medium bearing capacity (stiff clay/medium sand)"
+      },
+      "notes": "TODO: cite source (e.g., ECP 203 commentary, regional case studies)"
+    },
+    {
+      "name": "RC Shear Wall + Frame",
+      "weighted_score": 6.1,
+      "scores": {
+        "cost": 4,
+        "construction_speed": 5,
+        "span_flexibility": 6,
+        "seismic_performance": 9,
+        "soil_compatibility": 8
+      },
+      "applicability": {
+        "max_stories": 60,
+        "max_span_m": 8.0,
+        "min_soil": "Good bearing capacity (rock/dense sand)"
+      },
+      "notes": "TODO: cite source - required at high seismic zone / high-rise per abstract's benchmark comparison"
+    },
+    {
+      "name": "RC Waffle Slab",
+      "weighted_score": 5.95,
+      "scores": {
+        "cost": 5,
+        "construction_speed": 5,
+        "span_flexibility": 9,
+        "seismic_performance": 6,
+        "soil_compatibility": 6
+      },
+      "applicability": {
+        "max_stories": 20,
+        "max_span_m": 12.0,
+        "min_soil": "Medium bearing capacity (stiff clay/medium sand)"
+      },
+      "notes": "TODO: cite source"
+    }
+  ],
+  "recommended_system": "Steel Frame (composite deck)"
+}

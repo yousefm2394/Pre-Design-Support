@@ -1,8 +1,11 @@
 select_system_task:
   description: >
-    Call the tool "select_structural_system" with no arguments (it reads the
-    building intake from its default path). Do not rank systems yourself.
-    Report the tool's returned status message plus the top recommended system.
+    Call the tool "select_structural_system" exactly once using these arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    output_md_path="output/system_recommendation.md",
+    output_json_path="output/system_recommendation.json".
+    Do not use data/building_intake.yaml, ranking_table.md, or ranking.json.
+    Do not rank systems yourself. Report the tool's returned status message.
   expected_output: >
     The tool's status message, including the top recommended structural system.
   agent: systems_manager
@@ -10,11 +13,17 @@ select_system_task:
 
 size_members_task:
   description: >
-    Call the tool "size_members" with no arguments (it reads the intake and the
-    system_recommendation.json written by the previous task). Do not compute
-    member sizes yourself. Report the tool's returned status message.
+    Call the size_members tool exactly once with these exact arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    system_json_path="output/system_recommendation.json",
+    output_md_path="output/member_sizing.md",
+    output_json_path="output/member_sizing.json".
+    The intake_path must be the building requirements JSON.
+    Do not use output/system_recommendation.md as intake_path.
+    Do not invent or change any file paths.
   expected_output: >
-    The tool's status message, including recommended system and key member sizes.
+    A confirmation that preliminary member sizing was completed,
+    including the generated output paths.
   agent: sizing_manager
   context:
     - select_system_task
@@ -22,23 +31,34 @@ size_members_task:
 
 estimate_quantities_task:
   description: >
-    Call the tool "estimate_material_quantities" with no arguments (it reads
-    member_sizing.json written by the previous task). Do not compute quantities
-    yourself. Report the tool's returned status message.
+    Call the estimate_material_quantities tool exactly once with these exact
+    arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    sizing_json_path="output/member_sizing.json",
+    output_md_path="output/material_quantities.md",
+    output_json_path="output/material_quantities.json".
+    Do not use member_sizing.json as intake_path.
+    Do not use placeholder paths.
   expected_output: >
-    The tool's status message, including computed concrete/rebar/formwork quantities.
+    Confirmation that material quantities were calculated and written to the
+    specified output files.
   agent: quantities_manager
   output_file: output/material_quantities_status.md
 
 estimate_cost_task:
   description: >
-    Call the tool "estimate_cost" with no arguments (it reads
-    material_quantities.json and the unit-rate database). Do not compute costs
-    yourself. Report the tool's returned status message VERBATIM, including any
-    "incomplete" or zero-rate warnings - do not omit or soften them.
+    Call the estimate_cost tool exactly once with these exact arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    quantities_json_path="output/material_quantities.json",
+    unit_rates_csv_path="src/spd/data/unit_rates_template.csv",
+    output_md_path="output/cost_breakdown.md",
+    output_json_path="output/cost_breakdown.json".
+    The intake_path must be the building requirements JSON.
+    The quantities_json_path must be output/material_quantities.json.
+    Do not use material_quantities.json as intake_path.
+    Do not use placeholder paths.
   expected_output: >
-    The tool's status message, including total cost and budget comparison (or the
-    incomplete/warning message if quantities or rates are not available).
+    Confirmation that the cost estimate was calculated and written to the specified output files.
   agent: cost_manager
   context:
     - estimate_quantities_task
@@ -70,11 +90,15 @@ estimate_schedule_task:
 
 build_ifc_task:
   description: >
-    Call the tool "build_ifc_model" with no arguments (it reads the intake and
-    member_sizing.json). Do not model geometry yourself. Report the tool's
-    returned status message.
+    Call the build_ifc_model tool exactly once with these exact arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    sizing_json_path="output/member_sizing.json",
+    output_ifc_path="output/model.ifc".
+    The intake_path must be the building requirements JSON.
+    The sizing_json_path must be output/member_sizing.json.
+    Do not use path\to\intake or placeholder paths.
   expected_output: >
-    The tool's status message, including storey/column/beam/slab counts.
+    Confirmation that the preliminary IFC model was created at output/model.ifc.
   agent: bim_manager
   output_file: output/ifc_build_status.md
 
@@ -111,11 +135,13 @@ decision_task:
 
 compile_report_task:
   description: >
-    Call the tool "compile_report" with no arguments. It assembles the final
-    output/predesign_report.md from all section files, including the go/no-go
-    decision you just wrote. Do not rewrite the report content yourself.
+    Call the compile_report tool exactly once with these exact arguments:
+    intake_path="src/spd/inputs/building_requirements.json",
+    output_md_path="output/predesign_report.md".
+    The intake_path must be the building requirements JSON.
+    Do not use intake_summary.md or any placeholder path.
   expected_output: >
-    The tool's status message confirming the report was written.
+    Confirmation that the complete pre-design report was compiled at output/predesign_report.md.
   agent: decision_manager
   context:
     - decision_task

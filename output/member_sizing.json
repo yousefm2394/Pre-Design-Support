@@ -1,0 +1,21 @@
+{
+  "system": "Steel Frame (composite deck)",
+  "num_stories": 5,
+  "floor_to_floor_height_m": 3.0,
+  "grid": {
+    "bays_x": 1,
+    "bays_y": 1,
+    "bay_x_m": 6.0,
+    "bay_y_m": 3.0,
+    "columns_per_story": 4,
+    "beams_per_story": 4
+  },
+  "sizing": {
+    "typical_span_m": 6.0,
+    "slab_thickness_m": 0.3,
+    "beam_depth_m": 0.5,
+    "beam_width_m": 0.2,
+    "column_side_m": 0.402,
+    "seismic_multiplier_applied": 1.0
+  }
+}

@@ -1,0 +1,1 @@
+The complete pre-design report was compiled successfully at output/predesign_report.md.

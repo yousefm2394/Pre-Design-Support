@@ -1,0 +1,1 @@
+Computed material quantities for Steel Frame (composite deck). Wrote: C:/Users/moham/OneDrive - aucegypt.edu/Desktop/PhD subjects/CSCE conference Egypt 2026/Code_V2/Pre-Design-Support/output/material_quantities.md, C:/Users/moham/OneDrive - aucegypt.edu/Desktop/PhD subjects/CSCE conference Egypt 2026/Code_V2/Pre-Design-Support/output/material_quantities.json

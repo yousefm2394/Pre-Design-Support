@@ -1,0 +1,1 @@
+The preliminary IFC model was created at output/model.ifc.

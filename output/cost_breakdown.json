@@ -1,0 +1,9 @@
+{
+  "total_cost": null,
+  "currency": "EGP",
+  "budget_total": 20000000.0,
+  "over_budget": null,
+  "variance_pct": null,
+  "zero_rate_warning": false,
+  "cost_incomplete": true
+}

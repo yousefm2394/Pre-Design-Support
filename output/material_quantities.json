@@ -1,0 +1,13 @@
+{
+  "system": "Steel Frame (composite deck)",
+  "concrete_volume_m3": null,
+  "rebar_weight_ton": null,
+  "formwork_area_m2": null,
+  "steel_tonnage_ton": null,
+  "breakdown_per_story_m3": {
+    "slab": 5.4,
+    "beams": 1.8,
+    "columns": 1.94
+  },
+  "is_steel_system": true
+}

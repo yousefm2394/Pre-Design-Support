@@ -1,0 +1,1 @@
+Cost breakdown incomplete for this system (no quantities available). Wrote: C:/Users/moham/OneDrive - aucegypt.edu/Desktop/PhD subjects/CSCE conference Egypt 2026/Code_V2/Pre-Design-Support/output/cost_breakdown.md, C:/Users/moham/OneDrive - aucegypt.edu/Desktop/PhD subjects/CSCE conference Egypt 2026/Code_V2/Pre-Design-Support/output/cost_breakdown.json

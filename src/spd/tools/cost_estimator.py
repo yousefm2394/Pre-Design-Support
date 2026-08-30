@@ -47,7 +47,7 @@ def _load_unit_rates(csv_path: Path) -> Dict[str, Dict[str, str]]:
 def estimate_cost(
     intake_path: str = "",
     quantities_json_path: str = "output/material_quantities.json",
-    unit_rates_csv_path: str = "",
+    unit_rates_csv_path: str = "src/spd/data/unit_rates_template.csv",
     output_md_path: str = "output/cost_breakdown.md",
     output_json_path: str = "output/cost_breakdown.json",
 ) -> str:
